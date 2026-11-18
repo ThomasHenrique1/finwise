@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.UUID;
+import java.sql.Types;
 
 @Entity
 @Table(name = "accounts", schema = "public")
@@ -26,7 +27,8 @@ public class Account {
     @Column(name = "initial_balance", nullable = false, precision = 19, scale = 2)
     private BigDecimal initialBalance;
 
-    @Column(name = "currency", nullable = false, length = 3)
+    @Column(name = "currency", nullable = false, length = 3, columnDefinition = "CHAR(3)")
+    @org.hibernate.annotations.JdbcTypeCode(Types.CHAR)
     private String currency;
 
     @Column(name = "is_active", nullable = false)
