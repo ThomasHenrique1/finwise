@@ -36,15 +36,11 @@ public class CategoryService {
         );
     }
 
-    public Optional<Category> findById(UUID id) {
-        return categoryRepository.findById(id);
+    public Optional<Category> findByIdAndUserId(UUID id, UUID userId) {
+        return categoryRepository.findByIdAndUserId(id, userId);
     }
 
     public Category save(Category category) {
         return categoryRepository.save(category);
-    }
-
-    public boolean existsById(UUID id) {
-        return categoryRepository.existsById(id);
     }
 }

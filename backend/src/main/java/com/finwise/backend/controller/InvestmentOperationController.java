@@ -4,6 +4,8 @@ package com.finwise.backend.controller;
 import com.finwise.backend.entity.InvestmentOperation;
 import com.finwise.backend.service.InvestmentOperationService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -21,19 +23,23 @@ public class InvestmentOperationController {
         this.operationService = operationService;
     }
 
-    @GetMapping("/user/{userId}")
-    public ResponseEntity<List<InvestmentOperation>> findByUserId(
-            @PathVariable UUID userId) {
+    @GetMapping
+    public ResponseEntity<List<InvestmentOperation>> findByUser(
+            @AuthenticationPrincipal Jwt jwt) {
+
+        UUID userId = UUID.fromString(jwt.getSubject());
 
         return ResponseEntity.ok(
                 operationService.findByUserId(userId)
         );
     }
 
-    @GetMapping("/user/{userId}/investment/{investmentId}")
+    @GetMapping("/investment/{investmentId}")
     public ResponseEntity<List<InvestmentOperation>> findByInvestment(
-            @PathVariable UUID userId,
-            @PathVariable UUID investmentId) {
+            @PathVariable UUID investmentId,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        UUID userId = UUID.fromString(jwt.getSubject());
 
         return ResponseEntity.ok(
                 operationService.findByUserIdAndInvestmentId(
@@ -43,10 +49,12 @@ public class InvestmentOperationController {
         );
     }
 
-    @GetMapping("/user/{userId}/type/{operationType}")
+    @GetMapping("/type/{operationType}")
     public ResponseEntity<List<InvestmentOperation>> findByOperationType(
-            @PathVariable UUID userId,
-            @PathVariable String operationType) {
+            @PathVariable String operationType,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        UUID userId = UUID.fromString(jwt.getSubject());
 
         return ResponseEntity.ok(
                 operationService.findByUserIdAndOperationType(
@@ -56,11 +64,13 @@ public class InvestmentOperationController {
         );
     }
 
-    @GetMapping("/user/{userId}/period")
+    @GetMapping("/period")
     public ResponseEntity<List<InvestmentOperation>> findByPeriod(
-            @PathVariable UUID userId,
             @RequestParam LocalDate startDate,
-            @RequestParam LocalDate endDate) {
+            @RequestParam LocalDate endDate,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        UUID userId = UUID.fromString(jwt.getSubject());
 
         return ResponseEntity.ok(
                 operationService.findByPeriod(
@@ -73,10 +83,13 @@ public class InvestmentOperationController {
 
     @PostMapping
     public ResponseEntity<InvestmentOperation> create(
-            @RequestBody InvestmentOperation operation) {
+            @RequestBody InvestmentOperation operation,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        UUID userId = UUID.fromString(jwt.getSubject());
 
         InvestmentOperation savedOperation =
-                operationService.save(operation);
+                operationService.save(operation, userId);
 
         return ResponseEntity.ok(savedOperation);
     }

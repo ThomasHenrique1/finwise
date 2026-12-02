@@ -7,6 +7,7 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Repository
@@ -14,8 +15,6 @@ public interface InvestmentOperationRepository
         extends JpaRepository<InvestmentOperation, UUID> {
 
     List<InvestmentOperation> findByUserId(UUID userId);
-
-    List<InvestmentOperation> findByInvestmentId(UUID investmentId);
 
     List<InvestmentOperation> findByUserIdAndInvestmentId(
             UUID userId,
@@ -31,5 +30,10 @@ public interface InvestmentOperationRepository
             UUID userId,
             LocalDate startDate,
             LocalDate endDate
+    );
+
+    Optional<InvestmentOperation> findByIdAndUserId(
+            UUID id,
+            UUID userId
     );
 }

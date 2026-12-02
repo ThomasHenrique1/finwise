@@ -4,6 +4,8 @@ package com.finwise.backend.controller;
 import com.finwise.backend.entity.Transaction;
 import com.finwise.backend.service.TransactionService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -20,19 +22,23 @@ public class TransactionController {
         this.transactionService = transactionService;
     }
 
-    @GetMapping("/user/{userId}")
-    public ResponseEntity<List<Transaction>> findByUserId(
-            @PathVariable UUID userId) {
+    @GetMapping
+    public ResponseEntity<List<Transaction>> findByUser(
+            @AuthenticationPrincipal Jwt jwt) {
+
+        UUID userId = UUID.fromString(jwt.getSubject());
 
         return ResponseEntity.ok(
                 transactionService.findByUserId(userId)
         );
     }
 
-    @GetMapping("/user/{userId}/account/{accountId}")
+    @GetMapping("/account/{accountId}")
     public ResponseEntity<List<Transaction>> findByAccount(
-            @PathVariable UUID userId,
-            @PathVariable UUID accountId) {
+            @PathVariable UUID accountId,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        UUID userId = UUID.fromString(jwt.getSubject());
 
         return ResponseEntity.ok(
                 transactionService.findByUserIdAndAccountId(
@@ -42,10 +48,12 @@ public class TransactionController {
         );
     }
 
-    @GetMapping("/user/{userId}/type/{transactionType}")
+    @GetMapping("/type/{transactionType}")
     public ResponseEntity<List<Transaction>> findByType(
-            @PathVariable UUID userId,
-            @PathVariable String transactionType) {
+            @PathVariable String transactionType,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        UUID userId = UUID.fromString(jwt.getSubject());
 
         return ResponseEntity.ok(
                 transactionService.findByUserIdAndTransactionType(
@@ -55,11 +63,13 @@ public class TransactionController {
         );
     }
 
-    @GetMapping("/user/{userId}/period")
+    @GetMapping("/period")
     public ResponseEntity<List<Transaction>> findByPeriod(
-            @PathVariable UUID userId,
             @RequestParam LocalDate startDate,
-            @RequestParam LocalDate endDate) {
+            @RequestParam LocalDate endDate,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        UUID userId = UUID.fromString(jwt.getSubject());
 
         return ResponseEntity.ok(
                 transactionService.findByPeriod(
@@ -70,12 +80,14 @@ public class TransactionController {
         );
     }
 
-    @GetMapping("/user/{userId}/account/{accountId}/period")
+    @GetMapping("/account/{accountId}/period")
     public ResponseEntity<List<Transaction>> findByAccountAndPeriod(
-            @PathVariable UUID userId,
             @PathVariable UUID accountId,
             @RequestParam LocalDate startDate,
-            @RequestParam LocalDate endDate) {
+            @RequestParam LocalDate endDate,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        UUID userId = UUID.fromString(jwt.getSubject());
 
         return ResponseEntity.ok(
                 transactionService.findByAccountAndPeriod(
@@ -89,18 +101,25 @@ public class TransactionController {
 
     @GetMapping("/{id}")
     public ResponseEntity<Transaction> findById(
-            @PathVariable UUID id) {
+            @PathVariable UUID id,
+            @AuthenticationPrincipal Jwt jwt) {
 
-        return transactionService.findById(id)
+        UUID userId = UUID.fromString(jwt.getSubject());
+
+        return transactionService.findByIdAndUserId(id, userId)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping
     public ResponseEntity<Transaction> create(
-            @RequestBody Transaction transaction) {
+            @RequestBody Transaction transaction,
+            @AuthenticationPrincipal Jwt jwt) {
 
-        Transaction savedTransaction = transactionService.save(transaction);
+        UUID userId = UUID.fromString(jwt.getSubject());
+
+        Transaction savedTransaction =
+                transactionService.save(transaction, userId);
 
         return ResponseEntity.ok(savedTransaction);
     }

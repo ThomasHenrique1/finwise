@@ -1,9 +1,13 @@
 
 package com.finwise.backend.service;
 
+import com.finwise.backend.entity.Investment;
 import com.finwise.backend.entity.InvestmentOperation;
 import com.finwise.backend.repository.InvestmentOperationRepository;
+import com.finwise.backend.repository.InvestmentRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -14,20 +18,18 @@ import java.util.UUID;
 public class InvestmentOperationService {
 
     private final InvestmentOperationRepository operationRepository;
+    private final InvestmentRepository investmentRepository;
 
     public InvestmentOperationService(
-            InvestmentOperationRepository operationRepository) {
+            InvestmentOperationRepository operationRepository,
+            InvestmentRepository investmentRepository) {
+
         this.operationRepository = operationRepository;
+        this.investmentRepository = investmentRepository;
     }
 
     public List<InvestmentOperation> findByUserId(UUID userId) {
         return operationRepository.findByUserId(userId);
-    }
-
-    public List<InvestmentOperation> findByInvestmentId(
-            UUID investmentId) {
-
-        return operationRepository.findByInvestmentId(investmentId);
     }
 
     public List<InvestmentOperation> findByUserIdAndInvestmentId(
@@ -62,15 +64,33 @@ public class InvestmentOperationService {
         );
     }
 
-    public Optional<InvestmentOperation> findById(UUID id) {
-        return operationRepository.findById(id);
+    public Optional<InvestmentOperation> findByIdAndUserId(
+            UUID id,
+            UUID userId) {
+
+        return operationRepository.findByIdAndUserId(id, userId);
     }
 
-    public InvestmentOperation save(InvestmentOperation operation) {
+    public InvestmentOperation save(
+            InvestmentOperation operation,
+            UUID userId) {
+
+        Optional<Investment> investment =
+                investmentRepository.findByIdAndUserId(
+                        operation.getInvestmentId(),
+                        userId
+                );
+
+        if (investment.isEmpty()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Investimento inválido ou não pertence ao usuário."
+            );
+        }
+
+        operation.setId(null);
+        operation.setUserId(userId);
+
         return operationRepository.save(operation);
-    }
-
-    public boolean existsById(UUID id) {
-        return operationRepository.existsById(id);
     }
 }

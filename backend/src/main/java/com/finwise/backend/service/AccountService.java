@@ -26,15 +26,11 @@ public class AccountService {
         return accountRepository.findByUserIdAndActiveTrue(userId);
     }
 
-    public Optional<Account> findById(UUID id) {
-        return accountRepository.findById(id);
+    public Optional<Account> findByIdAndUserId(UUID id, UUID userId) {
+        return accountRepository.findByIdAndUserId(id, userId);
     }
 
     public Account save(Account account) {
         return accountRepository.save(account);
-    }
-
-    public boolean existsById(UUID id) {
-        return accountRepository.existsById(id);
     }
 }

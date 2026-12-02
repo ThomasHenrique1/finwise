@@ -4,6 +4,8 @@ package com.finwise.backend.controller;
 import com.finwise.backend.entity.Account;
 import com.finwise.backend.service.AccountService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,18 +21,22 @@ public class AccountController {
         this.accountService = accountService;
     }
 
-    @GetMapping("/user/{userId}")
-    public ResponseEntity<List<Account>> findByUserId(
-            @PathVariable UUID userId) {
+    @GetMapping
+    public ResponseEntity<List<Account>> findByUser(
+            @AuthenticationPrincipal Jwt jwt) {
+
+        UUID userId = UUID.fromString(jwt.getSubject());
 
         return ResponseEntity.ok(
                 accountService.findByUserId(userId)
         );
     }
 
-    @GetMapping("/user/{userId}/active")
-    public ResponseEntity<List<Account>> findActiveByUserId(
-            @PathVariable UUID userId) {
+    @GetMapping("/active")
+    public ResponseEntity<List<Account>> findActiveByUser(
+            @AuthenticationPrincipal Jwt jwt) {
+
+        UUID userId = UUID.fromString(jwt.getSubject());
 
         return ResponseEntity.ok(
                 accountService.findActiveByUserId(userId)
@@ -39,16 +45,25 @@ public class AccountController {
 
     @GetMapping("/{id}")
     public ResponseEntity<Account> findById(
-            @PathVariable UUID id) {
+            @PathVariable UUID id,
+            @AuthenticationPrincipal Jwt jwt) {
 
-        return accountService.findById(id)
+        UUID userId = UUID.fromString(jwt.getSubject());
+
+        return accountService.findByIdAndUserId(id, userId)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping
     public ResponseEntity<Account> create(
-            @RequestBody Account account) {
+            @RequestBody Account account,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        UUID userId = UUID.fromString(jwt.getSubject());
+
+        account.setId(null);
+        account.setUserId(userId);
 
         Account savedAccount = accountService.save(account);
 
