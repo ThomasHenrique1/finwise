@@ -1,6 +1,7 @@
 
 package com.finwise.backend.controller;
 
+import com.finwise.backend.dto.CreateInvestmentRequest;
 import com.finwise.backend.entity.Investment;
 import com.finwise.backend.service.InvestmentService;
 import org.springframework.http.ResponseEntity;
@@ -91,13 +92,13 @@ public class InvestmentController {
 
     @PostMapping
     public ResponseEntity<Investment> create(
-            @RequestBody Investment investment,
+            @RequestBody CreateInvestmentRequest request,
             @AuthenticationPrincipal Jwt jwt) {
 
         UUID userId = UUID.fromString(jwt.getSubject());
 
         Investment savedInvestment =
-                investmentService.save(investment, userId);
+                investmentService.save(request, userId);
 
         return ResponseEntity.ok(savedInvestment);
     }
