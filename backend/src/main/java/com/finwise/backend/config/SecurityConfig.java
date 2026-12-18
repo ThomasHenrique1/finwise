@@ -26,6 +26,7 @@ public class SecurityConfig {
     private static final String JWKS_URI =
             "https://lzcbgpclnbcjzendmnib.supabase.co/auth/v1/.well-known/jwks.json";
 
+    @SuppressWarnings("null")
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http)
             throws Exception {
