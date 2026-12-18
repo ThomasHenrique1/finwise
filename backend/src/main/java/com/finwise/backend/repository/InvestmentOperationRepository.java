@@ -3,6 +3,8 @@ package com.finwise.backend.repository;
 
 import com.finwise.backend.entity.InvestmentOperation;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
@@ -19,6 +21,20 @@ public interface InvestmentOperationRepository
     List<InvestmentOperation> findByUserIdAndInvestmentId(
             UUID userId,
             UUID investmentId
+    );
+
+    @Query("""
+            SELECT operation
+            FROM InvestmentOperation operation
+            WHERE operation.userId = :userId
+              AND operation.investmentId = :investmentId
+            ORDER BY operation.operationDate ASC,
+                     operation.createdAt ASC,
+                     operation.id ASC
+            """)
+    List<InvestmentOperation> findOperationsChronologically(
+            @Param("userId") UUID userId,
+            @Param("investmentId") UUID investmentId
     );
 
     List<InvestmentOperation> findByUserIdAndOperationType(
