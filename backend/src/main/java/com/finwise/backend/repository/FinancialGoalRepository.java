@@ -6,10 +6,12 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Repository
-public interface FinancialGoalRepository extends JpaRepository<FinancialGoal, UUID> {
+public interface FinancialGoalRepository
+        extends JpaRepository<FinancialGoal, UUID> {
 
     List<FinancialGoal> findByUserId(UUID userId);
 
@@ -21,5 +23,10 @@ public interface FinancialGoalRepository extends JpaRepository<FinancialGoal, UU
     List<FinancialGoal> findByUserIdAndStatusNot(
             UUID userId,
             String status
+    );
+
+    Optional<FinancialGoal> findByIdAndUserId(
+            UUID id,
+            UUID userId
     );
 }
