@@ -43,15 +43,23 @@ public class FinancialGoalService {
         );
     }
 
-    public Optional<FinancialGoal> findById(UUID id) {
-        return financialGoalRepository.findById(id);
+    public Optional<FinancialGoal> findByIdAndUserId(
+            UUID id,
+            UUID userId) {
+
+        return financialGoalRepository.findByIdAndUserId(
+                id,
+                userId
+        );
     }
 
-    public FinancialGoal save(FinancialGoal financialGoal) {
+    public FinancialGoal save(
+            FinancialGoal financialGoal,
+            UUID userId) {
+
+        financialGoal.setId(null);
+        financialGoal.setUserId(userId);
+
         return financialGoalRepository.save(financialGoal);
-    }
-
-    public boolean existsById(UUID id) {
-        return financialGoalRepository.existsById(id);
     }
 }
